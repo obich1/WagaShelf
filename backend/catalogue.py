@@ -4,6 +4,8 @@ Routes call these functions instead of talking to AniList or Open Library direct
 rest of the app only ever sees WagaShelf's common format (CatalogueItem / Title).
 """
 
+from concurrent.futures import ThreadPoolExecutor
+
 from sqlmodel import Session, select
 
 from models import CatalogueItem, SearchResponse, Title
@@ -34,6 +36,10 @@ def trending(category: str | None) -> SearchResponse:
 def _from_sources(category, anilist_lookup, openlibrary_lookup) -> SearchResponse:
     """Run the lookup for each source that covers the category and combine the results.
 
+    The sources are asked at the same time (#46), so a search takes as long as the slowest source
+    instead of all of them added together. Results are still combined in the order the sources are
+    listed, whichever answers first.
+
     If one source is down, the others' results are still returned, and the response says
     which source was unavailable.
     """
@@ -45,11 +51,14 @@ def _from_sources(category, anilist_lookup, openlibrary_lookup) -> SearchRespons
 
     results: list[CatalogueItem] = []
     unavailable: list[str] = []
-    for source_name, run_search in searches:
-        try:
-            results.extend(run_search())
-        except SourceUnavailable:
-            unavailable.append(source_name)
+    # Each lookup is mostly waiting for the network, so one thread per source lets them wait together.
+    with ThreadPoolExecutor(max_workers=max(len(searches), 1)) as pool:
+        started = [(source_name, pool.submit(run_search)) for source_name, run_search in searches]
+        for source_name, future in started:
+            try:
+                results.extend(future.result())
+            except SourceUnavailable:
+                unavailable.append(source_name)
 
     if searches and len(unavailable) == len(searches):
         raise SourceUnavailable("No catalogue source could be reached")

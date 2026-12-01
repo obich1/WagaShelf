@@ -4,6 +4,9 @@ The external sources are replaced with fakes (monkeypatch), so these tests never
 AniList or Open Library and always give the same results.
 """
 
+import threading
+import time
+
 import httpx
 import pytest
 from sqlmodel import select
@@ -52,6 +55,61 @@ def test_search_all_combines_both_sources(client, fake_sources):
     body = response.json()
     assert [r["source"] for r in body["results"]] == ["anilist", "openlibrary"]
     assert body["unavailable_sources"] == []
+
+
+def test_search_all_asks_both_sources_at_the_same_time(client, fake_sources, monkeypatch):
+    # Each fake waits until the other one has started too. Asked one after the other, the first would
+    # wait forever (the barrier gives up after 2 seconds with an error), so this only passes when both
+    # run together.
+    both_started = threading.Barrier(2, timeout=2)
+
+    def anilist_waits(query, category):
+        both_started.wait()
+        return [anime()]
+
+    def openlibrary_waits(query):
+        both_started.wait()
+        return [book()]
+
+    monkeypatch.setattr(anilist, "search", anilist_waits)
+    monkeypatch.setattr(openlibrary, "search", openlibrary_waits)
+
+    response = client.get("/search", params={"q": "one"})
+
+    assert response.status_code == 200
+    assert [r["source"] for r in response.json()["results"]] == ["anilist", "openlibrary"]
+
+
+def test_search_all_keeps_the_source_order_when_the_second_answers_first(client, fake_sources, monkeypatch):
+    def slow_anilist(query, category):
+        time.sleep(0.1)
+        return [anime()]
+
+    monkeypatch.setattr(anilist, "search", slow_anilist)
+
+    response = client.get("/search", params={"q": "one"})
+
+    assert [r["source"] for r in response.json()["results"]] == ["anilist", "openlibrary"]
+
+
+def test_trending_asks_both_sources_at_the_same_time(client, fake_sources, monkeypatch):
+    both_started = threading.Barrier(2, timeout=2)
+
+    def anilist_waits(category):
+        both_started.wait()
+        return [anime(title="Trending anime")]
+
+    def openlibrary_waits():
+        both_started.wait()
+        return [book(title="Trending book")]
+
+    monkeypatch.setattr(anilist, "trending", anilist_waits)
+    monkeypatch.setattr(openlibrary, "trending", openlibrary_waits)
+
+    response = client.get("/trending")
+
+    assert response.status_code == 200
+    assert len(response.json()["results"]) == 2
 
 
 def test_search_books_only_uses_open_library(client, fake_sources, monkeypatch):
