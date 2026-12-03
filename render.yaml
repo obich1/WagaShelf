@@ -22,3 +22,13 @@ services:
         value: https://waga-shelf.vercel.app
       - key: FRONTEND_ORIGINS
         value: https://waga-shelf.vercel.app
+      # Connecting AniList (ADR 008). The id and secret come from the live AniList client; the key
+      # encrypts stored tokens. All three are secrets, set in the Render dashboard.
+      - key: ANILIST_CLIENT_ID
+        sync: false
+      - key: ANILIST_CLIENT_SECRET
+        sync: false
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: ANILIST_REDIRECT_URI
+        value: https://wagashelf-api.onrender.com/anilist/callback

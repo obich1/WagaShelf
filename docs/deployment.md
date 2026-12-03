@@ -129,6 +129,32 @@ In the Clerk dashboard, make sure `https://waga-shelf.vercel.app` is allowed for
 Clerk **development** instances show a small "development mode" badge and have usage limits;
 a **production** instance requires a domain you own. A development instance is fine for the MVP.
 
+## Connecting AniList (optional, ADR 008)
+
+People can connect their AniList account. This needs an **AniList API client** and a key for
+encrypting the stored tokens. AniList allows one redirect address per client, so make **two
+clients**: one for the live site and one for local development.
+
+1. At <https://anilist.co/settings/developer> choose **Create New Client**. Name it (for example
+   `WagaShelf` and `WagaShelf (local)`) and set the redirect URL:
+   - live: `https://wagashelf-api.onrender.com/anilist/callback`
+   - local: `http://localhost:8000/anilist/callback`
+
+   It shows a **Client ID** and a **Client Secret**. Treat the secret like a password.
+2. Make the encryption key once (from `backend`, with the virtual environment active):
+   `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+   Use a different key for local and live. If a key is lost, stored tokens can't be read and people
+   simply connect again.
+3. **Live:** in Render → **Environment** add `ANILIST_CLIENT_ID`, `ANILIST_CLIENT_SECRET` and
+   `TOKEN_ENCRYPTION_KEY` (they are `sync: false` in `render.yaml`; `ANILIST_REDIRECT_URI` is set
+   there already). The deploy runs migration `0003` (`alembic current` shows `0003`).
+4. **Local:** put the local client's values and a key in `backend/.env` (see `.env.example`).
+5. Never commit any of these, and never paste them into chats or issues.
+
+If the connect button says "isn't set up on the server", one of the four variables is missing.
+After the flow ends, the browser lands on the Settings page with `?anilist=connected`, `denied`
+(Cancel on AniList) or `error` (check Render's logs for "AniList connection failed").
+
 ## When the live site stops working
 
 | What you see | Likely cause | Check |
@@ -154,5 +180,9 @@ no status at all, with a CORS message in the console, usually means the origin i
 | Backend | `CLERK_ISSUER` | `https://example-12.clerk.accounts.dev` | No |
 | Backend | `CLERK_AUTHORIZED_PARTIES` | `https://waga-shelf.vercel.app` | No |
 | Backend | `FRONTEND_ORIGINS` | `https://waga-shelf.vercel.app` | No |
+| Backend | `ANILIST_CLIENT_ID` | `12345` (from the AniList client) | No |
+| Backend | `ANILIST_CLIENT_SECRET` | from the AniList client | **Yes** |
+| Backend | `ANILIST_REDIRECT_URI` | `https://wagashelf-api.onrender.com/anilist/callback` | No |
+| Backend | `TOKEN_ENCRYPTION_KEY` | a Fernet key (see "Connecting AniList") | **Yes** |
 | Frontend (Vercel) | `VITE_API_URL` | `https://wagashelf-api.onrender.com` | No |
 | Frontend (Vercel) | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_test_...` | No (public by design) |

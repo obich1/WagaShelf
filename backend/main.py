@@ -3,7 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import catalogue, library
+from routers import anilist, catalogue, library
 
 # Websites allowed to call this API from a browser (comma-separated).
 # Locally that's the Vite dev server; in production, the GitHub Pages site.
@@ -23,6 +23,7 @@ app.add_middleware(
 
 app.include_router(catalogue.router)
 app.include_router(library.router)
+app.include_router(anilist.router)
 
 
 @app.get("/health")
