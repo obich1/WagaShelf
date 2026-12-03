@@ -38,6 +38,13 @@ draft), and run `alembic upgrade head`.
 If your local `wagashelf.db` was created before Alembic (tables exist, but no `alembic_version`
 table), run `alembic stamp head` once instead. That marks it as already up to date.
 
+**Two things that look like "Can't reach WagaShelf" locally.** That message means the browser got
+no usable answer, and a server crash (a 500) shows up the same way. After pulling new code, if one
+page or button fails with it while the rest works:
+1. Run `alembic upgrade head` again. A new table that doesn't exist yet in your local database
+   crashes the endpoint that uses it (this is what happened with the AniList connection, `0003`).
+2. Restart the backend if you edited `backend/.env`: it is only read when the server starts.
+
 **3. Frontend** (from `frontend`, in a second terminal)
 
 ```powershell
