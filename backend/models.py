@@ -78,6 +78,24 @@ class LibraryEntry(SQLModel, table=True):
     updated_at: datetime = timestamp_field()
 
 
+class AniListConnection(SQLModel, table=True):
+    """A user's connected AniList account (#37). At most one per user, so the user id is the key.
+
+    The access token gives full access to the person's AniList account, so it is only ever stored
+    encrypted (see crypto.py) and is never sent to the browser or put in a response model.
+    """
+
+    __tablename__ = "anilist_connections"
+
+    user_id: str = Field(foreign_key="users.id", primary_key=True)
+    anilist_id: int
+    anilist_name: str
+    token_encrypted: str
+    # AniList's tokens carry an expiry date; None if a token ever doesn't say.
+    expires_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+    connected_at: datetime = timestamp_field()
+
+
 # ---------------------------------------------------------------------------
 # API models: the shapes of request and response bodies (no table=True).
 # ---------------------------------------------------------------------------
@@ -155,3 +173,14 @@ class LibraryEntryRead(SQLModel):
     def mark_as_utc(cls, value: datetime) -> datetime:
         """SQLite forgets time zones, so say explicitly that stored times are UTC."""
         return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+class AniListConnectionRead(SQLModel):
+    """What the frontend learns about the AniList connection. Deliberately has no token field."""
+
+    connected: bool
+    anilist_id: int | None = None
+    anilist_name: str | None = None
+    connected_at: datetime | None = None
+    expires_at: datetime | None = None
+    expired: bool = False
