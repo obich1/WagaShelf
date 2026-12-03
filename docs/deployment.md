@@ -38,6 +38,13 @@ draft), and run `alembic upgrade head`.
 If your local `wagashelf.db` was created before Alembic (tables exist, but no `alembic_version`
 table), run `alembic stamp head` once instead. That marks it as already up to date.
 
+**Two things that look like "Can't reach WagaShelf" locally.** That message means the browser got
+no usable answer, and a server crash (a 500) shows up the same way. After pulling new code, if one
+page or button fails with it while the rest works:
+1. Run `alembic upgrade head` again. A new table that doesn't exist yet in your local database
+   crashes the endpoint that uses it (this is what happened with the AniList connection, `0003`).
+2. Restart the backend if you edited `backend/.env`: it is only read when the server starts.
+
 **3. Frontend** (from `frontend`, in a second terminal)
 
 ```powershell
@@ -152,6 +159,7 @@ clients**: one for the live site and one for local development.
 5. Never commit any of these, and never paste them into chats or issues.
 
 If the connect button says "isn't set up on the server", one of the four variables is missing.
+People open it from Clerk's account menu (the avatar, top right) → **Connections**, or at `/#/settings`.
 After the flow ends, the browser lands on the Settings page with `?anilist=connected`, `denied`
 (Cancel on AniList) or `error` (check Render's logs for "AniList connection failed").
 

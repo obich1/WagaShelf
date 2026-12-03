@@ -46,6 +46,6 @@ runs out means connecting again.
 - `cryptography` is now a direct dependency (it was already installed through `pyjwt[crypto]`).
 - AniList allows one redirect address per client, so the live site and local development need separate clients.
 - Disconnecting deletes only our copy: AniList has no way to cancel a token, so the person can also remove WagaShelf under AniList > Settings > Apps.
-- Details AniList's documentation doesn't state (that `state` is passed back unchanged, how long tokens last) are handled defensively and checked against a real client; if AniList behaves differently, this record is updated.
+- Details AniList's documentation doesn't state were handled defensively and then **checked with a real client on 2026-12-03**: `state` is passed back unchanged, the token is a JWT that carries its own expiry date, and that date was one year after connecting. There are still no refresh tokens, so after a year the person connects again.
 - Stories 2 to 4 (reading the list, editing it, merging local entries) are not covered here and will extend or supersede this record.
 - Revisit if AniList says this use isn't allowed, or when tokens need refreshing (e.g. if AniList adds refresh tokens).

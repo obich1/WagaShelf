@@ -1269,6 +1269,27 @@ input[type='search']::-webkit-search-cancel-button {
   white-space: pre-line;
 }
 
+/* Settings > Connections (#37): who you're connected as, and when. */
+.settings-section .button + .muted,
+.settings-section .button-ghost {
+  margin-top: 0.75rem;
+}
+
+.settings-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.settings-details dt {
+  color: var(--muted);
+}
+
+.settings-details dd {
+  margin: 0;
+}
+
 .shelf-panel {
   position: sticky;
   top: 5rem;

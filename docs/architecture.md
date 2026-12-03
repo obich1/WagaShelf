@@ -145,7 +145,7 @@ src/
 ├─ library/LibraryContext.jsx   The user's library, loaded once and shared by all pages
 ├─ lib/media.js           Media types, status wording, progress labels
 ├─ components/            Cover, TitleCard, EntryEditor, loading/error/empty states
-└─ pages/                 Home, Discover, TitleDetail, Shelves, Shelf
+└─ pages/                 Home, Discover, TitleDetail, Shelves, Shelf, Settings (connect AniList, ADR 008)
 ```
 
 ## Key decisions and trade-offs

@@ -6,6 +6,7 @@ import { EmptyState } from './components/common'
 import ThemeMenu from './components/ThemeMenu'
 import Discover from './pages/Discover'
 import Home from './pages/Home'
+import Settings from './pages/Settings'
 import Shelf from './pages/Shelf'
 import Shelves from './pages/Shelves'
 import TitleDetail from './pages/TitleDetail'
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="/title/:source/:sourceId" element={<TitleDetail />} />
           <Route path="/shelves" element={<Shelves />} />
           <Route path="/shelf/:mediaType" element={<Shelf />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<div className="page"><EmptyState title="Page not found" /></div>} />
         </Routes>
       </main>
