@@ -87,6 +87,15 @@ export function SignInLink({ children = 'Sign in', className = 'button', ...butt
   )
 }
 
+// Clerk's account menu, with a "Connections" entry that opens the Settings page (#37).
+// Clerk navigates to the link through the app's router (see lib/clerkRouting.js).
 export function AccountMenu() {
-  return signInEnabled ? <UserButton /> : null
+  if (!signInEnabled) return null
+  return (
+    <UserButton>
+      <UserButton.MenuItems>
+        <UserButton.Link label="Connections" labelIcon={<span aria-hidden="true">⇄</span>} href="/settings" />
+      </UserButton.MenuItems>
+    </UserButton>
+  )
 }

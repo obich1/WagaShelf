@@ -152,6 +152,7 @@ clients**: one for the live site and one for local development.
 5. Never commit any of these, and never paste them into chats or issues.
 
 If the connect button says "isn't set up on the server", one of the four variables is missing.
+People open it from Clerk's account menu (the avatar, top right) → **Connections**, or at `/#/settings`.
 After the flow ends, the browser lands on the Settings page with `?anilist=connected`, `denied`
 (Cancel on AniList) or `error` (check Render's logs for "AniList connection failed").
 
